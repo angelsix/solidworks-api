@@ -1,6 +1,17 @@
 {
   "demoRun": { "none": "The only UI is the Addin Installer, a WPF (.xaml) tool for Windows that installs SolidWorks add-ins; it cannot build or run on macOS, and guard shot has no WPF target, so there is no demo to start or shoot." },
   "version": 1,
+  "locks": {
+    "enabled": false
+  },
+  "commentBan": {
+    "enabled": false
+  },
+  "houseRules": {
+    "declined": {
+      "standards": "2026-12-07: Legacy Windows-only net472 SDK and tutorial repo with its own .editorconfig; 48 gaps against the modern coding standards floor will not be churned without an active Windows build and SolidWorks API upgrade."
+    }
+  },
   "build": {
     "commands": [
       "dotnet build ScriptRunner/SolidDNA.ScriptRunner.sln --no-restore",

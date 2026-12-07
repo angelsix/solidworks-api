@@ -57,6 +57,9 @@ The configuration data object for a Feature — the parameters and settings that
 **Taskpane**
 A SolidWorks sidebar panel (similar to the default Design Library or PropertyManager panels). SolidDna supports embedding WPF controls into Taskpanes.
 
+**CommandManager**
+The SolidWorks ribbon toolbar system (tabs, groups, items, and flyouts). Wrapped by SolidDna under `SolidWorks/CommandManager/`, with companion icon sprite sheets built by the `CommandManager Icon Generator` tool.
+
 **Mass Properties**
 The physical properties of a Part — mass, volume, surface area, density, and center of mass coordinates. Computed from the part geometry.
 
@@ -93,3 +96,6 @@ Pre-built project templates (Blank Add-In, WPF Add-In, Standalone) bundled with 
 
 **Startup Flow**
 The lifecycle of a SolidDna Add-in: `ConfigureServices` → `PreConnectToSolidWorks` → `PreLoadPlugIns` → `ApplicationStartup` → `ConnectedToSolidWorks`. On unload: `DisconnectedFromSolidWorks`.
+
+**Addin Installer**
+A standalone Windows WPF utility under `Tools/Addin Installer/` that registers and unregisters SolidWorks COM add-ins outside Visual Studio.

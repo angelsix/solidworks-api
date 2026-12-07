@@ -19,3 +19,9 @@ Category: Decision | Context | System change
 Category: System change
 
 This project had no agent docs at the root. Created the standard `AgentDocumentation/` folder (`Project.md` + `Memory.md` + `Sessions/`) as part of a repo-wide cleanup. `Project.md` is a stub to be fleshed out.
+
+### 2026-12-07: Project Wellness completed autonomously
+
+Category: Decision
+
+Replaced the `Project.md` stub with a full project brief, retired the superseded `ContextMap.md`, refreshed `Glossary.md`, added four ADRs under `AgentDocumentation/Decisions/`, and settled house rules in `GuardChecks.json` (`glossary`/`project` on; `locks`/`comments`/`standards` declined for this legacy Windows-only `net472` repo). Left all 18 legacy naming paths untouched to preserve `.csproj` hint paths, YouTube tutorial links, and Windows-only VSIX/WPF references.
