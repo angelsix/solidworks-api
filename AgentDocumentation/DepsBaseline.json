@@ -9,13 +9,6 @@
       "expires": "2027-04-30"
     },
     {
-      "package": "System.Net.Http",
-      "advisory": "GHSA-7jgj-8wvc-jh57",
-      "source": "ScriptRunner/SolidDNA.ScriptRunner/SolidDNA.ScriptRunner.csproj",
-      "reason": "4.3.3 comes from the published AngelSix.SolidDna 1.0.1.8 the templates/ScriptRunner reference; SolidDna itself already pins 4.3.4. Moving them means a SolidDna package bump (API drift) and on net472 a System.Net.Http package swap needs binding redirects SolidWorks ignores. Cannot be built or tested off Windows; revisit with the next SolidDna release",
-      "expires": "2027-04-30"
-    },
-    {
       "package": "Newtonsoft.Json",
       "advisory": "GHSA-5crp-9r3c-p9vr",
       "source": "SolidDna/AngelSix.SolidDna/AngelSix.SolidDna.csproj",
@@ -30,13 +23,6 @@
       "expires": "2027-04-30"
     },
     {
-      "package": "System.Net.Http",
-      "advisory": "GHSA-7jgj-8wvc-jh57",
-      "source": "Templates/SolidDNA.StandAlone/SolidDNA.StandAlone/SolidDNA.StandAlone.csproj",
-      "reason": "4.3.3 comes from the published AngelSix.SolidDna 1.0.1.8 the templates/ScriptRunner reference; SolidDna itself already pins 4.3.4. Moving them means a SolidDna package bump (API drift) and on net472 a System.Net.Http package swap needs binding redirects SolidWorks ignores. Cannot be built or tested off Windows; revisit with the next SolidDna release",
-      "expires": "2027-04-30"
-    },
-    {
       "package": "Newtonsoft.Json",
       "advisory": "GHSA-5crp-9r3c-p9vr",
       "source": "Templates/SolidDna.Blank/SolidDNA.Blank/SolidDNA.Blank.csproj",
@@ -44,24 +30,10 @@
       "expires": "2027-04-30"
     },
     {
-      "package": "System.Net.Http",
-      "advisory": "GHSA-7jgj-8wvc-jh57",
-      "source": "Templates/SolidDna.Blank/SolidDNA.Blank/SolidDNA.Blank.csproj",
-      "reason": "4.3.3 comes from the published AngelSix.SolidDna 1.0.1.8 the templates/ScriptRunner reference; SolidDna itself already pins 4.3.4. Moving them means a SolidDna package bump (API drift) and on net472 a System.Net.Http package swap needs binding redirects SolidWorks ignores. Cannot be built or tested off Windows; revisit with the next SolidDna release",
-      "expires": "2027-04-30"
-    },
-    {
       "package": "Newtonsoft.Json",
       "advisory": "GHSA-5crp-9r3c-p9vr",
       "source": "Templates/SolidDna.WPF.Blank/SolidDNA.WPF.Blank/SolidDNA.WPF.Blank.csproj",
       "reason": "Not a drop-in: 10.0.1 arrives via Dna.Framework -> Microsoft.Extensions.Configuration.Json 2.0.0, compiled against Newtonsoft 10.0.0.0. Add-ins load inside sldworks.exe where the add-in's binding redirects are ignored and SolidDna's AssemblyResolve matches exact versions, so forcing 13.x breaks JSON config loading in SolidWorks. Fix needs a version-tolerant resolver in SolidDna plus a new SolidDna release. Windows/SolidWorks only; revisit with the next SolidDna release",
-      "expires": "2027-04-30"
-    },
-    {
-      "package": "System.Net.Http",
-      "advisory": "GHSA-7jgj-8wvc-jh57",
-      "source": "Templates/SolidDna.WPF.Blank/SolidDNA.WPF.Blank/SolidDNA.WPF.Blank.csproj",
-      "reason": "4.3.3 comes from the published AngelSix.SolidDna 1.0.1.8 the templates/ScriptRunner reference; SolidDna itself already pins 4.3.4. Moving them means a SolidDna package bump (API drift) and on net472 a System.Net.Http package swap needs binding redirects SolidWorks ignores. Cannot be built or tested off Windows; revisit with the next SolidDna release",
       "expires": "2027-04-30"
     },
     {
