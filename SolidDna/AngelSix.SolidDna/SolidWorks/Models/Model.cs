@@ -11,7 +11,7 @@ namespace AngelSix.SolidDna
     /// <summary>
     /// Represents a SolidWorks model of any type (Drawing, Part or Assembly)
     /// </summary>
-    public class Model : SharedSolidDnaObject<ModelDoc2>
+    public partial class Model : SharedSolidDnaObject<ModelDoc2>
     {
         #region Public Properties
 
@@ -81,7 +81,25 @@ namespace AngelSix.SolidDna
         /// </summary>
         public MassProperties MassProperties => Extension.GetMassProperties();
 
-        #endregion
+        /// <summary>
+        /// Accesses the current model as a drawing to expose all Drawing API calls.
+        /// Check <see cref="IsDrawing"/> before calling into this.
+        /// </summary>
+        public DrawingDocument Drawing { get; private set; }
+
+        /// <summary>
+        /// Accesses the current model as a part to expose all Part API calls.
+        /// Check <see cref="IsPart"/> before calling into this.
+        /// </summary>
+        public PartDocument Part { get; private set; }
+
+        /// <summary>
+        /// Accesses the current model as an assembly to expose all Assembly API calls.
+        /// Check <see cref="IsAssembly"/> before calling into this.
+        /// </summary>
+        public AssemblyDocument Assembly { get; private set; }
+
+        #endregion  Public Properties
 
         #region Public Events
 
@@ -154,7 +172,7 @@ namespace AngelSix.SolidDna
         /// </summary>
         public event Action SelectionChanged = () => { };
 
-        #endregion
+        #endregion  Public Events
 
         #region Constructor
 
@@ -170,7 +188,7 @@ namespace AngelSix.SolidDna
             SetupModelEventHandlers();
         }
 
-        #endregion
+        #endregion  Constructor
 
         #region Model Data
 
@@ -399,247 +417,7 @@ namespace AngelSix.SolidDna
             }
         }
 
-        #endregion
-
-        #region Model Event Methods
-
-        /// <summary>
-        /// Called when a part or assembly has its active configuration changed
-        /// </summary>
-        /// <returns></returns>
-        protected int ActiveConfigChangePostNotify()
-        {
-            // Refresh data
-            ReloadModelData();
-
-            // Inform listeners
-            ActiveConfigurationChanged();
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called after an assembly or part was rebuilt or if the rollback bar position changed.
-        /// </summary>
-        /// <param name="firstFeatureBelowRollbackBar"></param>
-        /// <returns></returns>
-        protected int AssemblyOrPartRebuilt(object firstFeatureBelowRollbackBar)
-        {
-            // Inform listeners
-            ModelRebuilt();
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called when a drawing item is added to the feature tree
-        /// </summary>
-        /// <param name="entityType">Type of entity that is changed</param>
-        /// <param name="itemName">Name of entity that is changed</param>
-        /// <returns></returns>
-        protected int DrawingItemAddNotify(int entityType, string itemName)
-        {
-            // Check if a sheet is added.
-            // SolidWorks always activates the new sheet, but the sheet activate events aren't fired.
-            if (EntityIsDrawingSheet(entityType))
-            {
-                SheetAddedNotify(itemName);
-                SheetActivatePostNotify(itemName);
-            }
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called when a drawing item is removed from the feature tree
-        /// </summary>
-        /// <param name="entityType">Type of entity that is changed</param>
-        /// <param name="itemName">Name of entity that is changed</param>
-        /// <returns></returns>
-        protected int DrawingDeleteItemNotify(int entityType, string itemName)
-        {
-            // Check if the removed items is a sheet
-            if (EntityIsDrawingSheet(entityType))
-            {
-                // Inform listeners
-                DrawingSheetDeleted(itemName);
-            }
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called after a drawing was rebuilt.
-        /// </summary>
-        /// <returns></returns>
-        protected int DrawingRebuilt()
-        {
-            // Inform listeners
-            ModelRebuilt();
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called when the user changes the selected objects
-        /// </summary>
-        /// <returns></returns>
-        protected int UserSelectionPostNotify()
-        {
-            // Inform Listeners
-            SelectionChanged();
-
-            return 0;
-        }
-
-        /// <summary>
-        /// Called when the user cancels the save action and <see cref="FileSavePostNotify"/> will not be fired.
-        /// </summary>
-        /// <returns></returns>
-        private int FileSaveCanceled()
-        {
-            // Inform listeners
-            ModelSaveCanceled();
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called when a model has been saved
-        /// </summary>
-        /// <param name="fileName">The name of the file that has been saved</param>
-        /// <param name="saveType">The type of file that has been saved</param>
-        /// <returns></returns>
-        protected int FileSavePostNotify(int saveType, string fileName)
-        {
-            // Were we saved or is this a new file?
-            var wasNewFile = !HasBeenSaved;
-
-            // Update filepath
-            FilePath = BaseObject.GetPathName();
-
-            // Inform listeners
-            ModelSaved();
-
-            // NOTE: Due to bug in SolidWorks, saving new files refreshes the COM reference
-            //       without it ever being so kind as to inform us via ANY callback in 
-            //       the SolidWorksApplication or this model
-            //      
-            //       So to fix, wait for an idle moment and refresh our info.
-            //       Best fix I can think of for now.
-            //
-            //       We could keep checking the COM instance BaseObject doesn't throw
-            //       an error to detect when it got disposed but I think the idle
-            //       is less intensive and works fine so far
-            if (wasNewFile)
-            {
-                void refreshEvent()
-                {
-                    SolidWorksEnvironment.Application.RequestActiveModelChanged();
-                    SolidWorksEnvironment.Application.Idle -= refreshEvent;
-                }
-
-                SolidWorksEnvironment.Application.Idle += refreshEvent;
-            }
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called when a model is about to be saved with a new file name.
-        /// Called before the Save As dialog is shown.
-        /// </summary>
-        /// <param name="fileName"></param>
-        /// <returns></returns>
-        private int FileSaveAsPreNotify(string fileName)
-        {
-            // Inform listeners
-            ModelSavingAs(fileName);
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called when a model is about to be destroyed.
-        /// This is a pre-notify so just clean up data, don't reload for new data yet
-        /// </summary>
-        /// <returns></returns>
-        protected int FileDestroyedNotify()
-        {
-            // Inform listeners
-            ModelClosing();
-
-            // This is a pre-notify but we are going to be dead
-            // so dispose ourselves (our underlying COM objects)
-            Dispose();
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called when the model is first modified since it was last saved.
-        /// </summary>
-        /// <returns></returns>
-        protected int FileModified()
-        {
-            // Inform listeners
-            ModelModified();
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called after the active drawing sheet is changed.
-        /// </summary>
-        /// <param name="sheetName">Name of the sheet that is activated</param>
-        /// <returns></returns>
-        protected int SheetActivatePostNotify(string sheetName)
-        {
-            // Inform listeners
-            DrawingActiveSheetChanged(sheetName);
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        /// <summary>
-        /// Called before the active drawing sheet changes
-        /// </summary>
-        protected int SheetActivatePreNotify(string sheetName)
-        {
-            // Inform listeners
-            DrawingActiveSheetChanging(sheetName);
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-
-        }
-
-        /// <summary>
-        /// Called after a sheet is added.
-        /// </summary>
-        /// <param name="sheetName">Name of the new sheet</param>
-        /// <returns></returns>
-        protected int SheetAddedNotify(string sheetName)
-        {
-            // Inform listeners
-            DrawingSheetAdded(sheetName);
-
-            // NOTE: 0 is success, anything else is an error
-            return 0;
-        }
-
-        #endregion
+        #endregion  Model Data
 
         #region Specific Model
 
@@ -664,25 +442,7 @@ namespace AngelSix.SolidDna
         /// <returns></returns>
         public DrawingDoc AsDrawing() => (DrawingDoc)BaseObject;
 
-        /// <summary>
-        /// Accesses the current model as a drawing to expose all Drawing API calls.
-        /// Check <see cref="IsDrawing"/> before calling into this.
-        /// </summary>
-        public DrawingDocument Drawing { get; private set; }
-
-        /// <summary>
-        /// Accesses the current model as a part to expose all Part API calls.
-        /// Check <see cref="IsPart"/> before calling into this.
-        /// </summary>
-        public PartDocument Part { get; private set; }
-
-        /// <summary>
-        /// Accesses the current model as an assembly to expose all Assembly API calls.
-        /// Check <see cref="IsAssembly"/> before calling into this.
-        /// </summary>
-        public AssemblyDocument Assembly { get; private set; }
-
-        #endregion
+        #endregion  Specific Model
 
         #region Custom Properties
 
@@ -776,7 +536,7 @@ namespace AngelSix.SolidDna
             }
         }
 
-        #endregion
+        #endregion  Custom Properties
 
         #region Drawings
 
@@ -790,7 +550,7 @@ namespace AngelSix.SolidDna
             return entityType == (int)swNotifyEntityType_e.swNotifyDrawingSheet;
         }
 
-        #endregion
+        #endregion  Drawings
 
         #region Material
 
@@ -874,7 +634,7 @@ namespace AngelSix.SolidDna
                 Localization.GetString("SolidWorksModelSetMaterialError"));
         }
 
-        #endregion
+        #endregion  Material
 
         #region Selected Entities
 
@@ -888,7 +648,7 @@ namespace AngelSix.SolidDna
             SelectionManager?.SelectedObjects(action);
         }
 
-        #endregion
+        #endregion  Selected Entities
 
         #region Features
 
@@ -963,9 +723,9 @@ namespace AngelSix.SolidDna
             }
         }
 
-        #endregion
+        #endregion  Private Feature Helpers
 
-        #endregion
+        #endregion  Features
 
         #region Components
 
@@ -1028,9 +788,9 @@ namespace AngelSix.SolidDna
                 }
         }
 
-        #endregion
+        #endregion  Private Component Helpers
 
-        #endregion
+        #endregion  Components
 
         #region Dependencies
 
@@ -1071,7 +831,7 @@ namespace AngelSix.SolidDna
             return dependencies.Distinct().ToList();
         }
 
-        #endregion
+        #endregion  Dependencies
 
         #region Saving
 
@@ -1176,7 +936,7 @@ namespace AngelSix.SolidDna
                 Localization.GetString("SolidWorksModelSaveAsError"));
         }
 
-        #endregion
+        #endregion  Saving
 
         #region ToString
 
@@ -1189,7 +949,7 @@ namespace AngelSix.SolidDna
             return $"Model type: {ModelType}. File path: {FilePath}";
         }
 
-        #endregion
+        #endregion  ToString
 
         #region Dispose
 
@@ -1223,6 +983,6 @@ namespace AngelSix.SolidDna
             base.Dispose();
         }
 
-        #endregion
+        #endregion  Dispose
     }
 }
